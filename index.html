@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Acepto las Condiciones - Ciudadanía Digital</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuración Tailwind personalizada -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ea580c', // Orange 600
+                        accent: '#f97316',  // Orange 500
+                        highlight: '#c2410c', // Orange 700
+                        neutral: '#374151', // Gray 700
+                        bglight: '#f9fafb', // Gray 50
+                        bgwarm: '#fff7ed',  // Orange 50
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Estilos Críticos y Aislamiento (Moodle-Proof) -->
+    <style>
+        /* Reset agresivo dentro del root para evitar herencia del LMS */
+        #ova-root {
+            font-family: 'Segoe UI', Roboto, sans-serif !important;
+            line-height: 1.6 !important;
+            color: #374151 !important;
+            background-color: #f9fafb !important;
+            font-size: 16px !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden;
+        }
+
+        #ova-root *, #ova-root *::before, #ova-root *::after {
+            box-sizing: inherit;
+        }
+
+        /* Scrollbar personalizada */
+        #ova-root ::-webkit-scrollbar {
+            width: 8px;
+        }
+        #ova-root ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        #ova-root ::-webkit-scrollbar-thumb {
+            background: #ea580c;
+            border-radius: 4px;
+        }
+
+        /* Animación del Asistente (Pulse Ring) */
+        @keyframes orange-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(234, 88, 12, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
+        }
+
+        .pulse-active {
+            animation: orange-pulse 2s infinite;
+        }
+
+        /* Ecualizador Visual */
+        .equalizer {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 20px;
+            gap: 3px;
+            opacity: 0.5; /* Opacidad base */
+            transition: opacity 0.3s;
+        }
+        .equalizer.active {
+            opacity: 1;
+        }
+        .bar {
+            width: 4px;
+            background-color: #f97316;
+            border-radius: 2px;
+            height: 4px; /* Altura base */
+            transition: height 0.2s;
+        }
+        /* Animación solo cuando active */
+        .equalizer.active .bar {
+            animation: bounce 0s infinite alternate;
+        }
+        .equalizer.active .bar:nth-child(1) { animation-duration: 0.4s; }
+        .equalizer.active .bar:nth-child(2) { animation-duration: 0.5s; }
+        .equalizer.active .bar:nth-child(3) { animation-duration: 0.3s; }
+        .equalizer.active .bar:nth-child(4) { animation-duration: 0.6s; }
+        .equalizer.active .bar:nth-child(5) { animation-duration: 0.4s; }
+        
+        @keyframes bounce {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        /* Estilos de Botones de Navegación */
+        .nav-btn {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+        .nav-btn.active {
+            background-color: white !important;
+            color: #ea580c !important; /* Orange 600 */
+            font-weight: 700 !important;
+            border-color: white !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Botones de Control de Voz */
+        .voice-btn {
+            transition: all 0.2s ease;
+            border: 1px solid #fed7aa; /* orange-200 */
+        }
+        .voice-btn:hover:not(:disabled) {
+            background-color: #fff7ed; /* orange-50 */
+            transform: translateY(-1px);
+        }
+        .voice-btn.playing {
+            background-color: #ea580c !important; /* primary */
+            color: white !important;
+            border-color: #ea580c !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Utilidades de visualización */
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .section-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Estilo para bloques de profundización */
+        .deep-dive {
+            background-color: #fff7ed;
+            border-left: 4px solid #ea580c;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ENVOLTORIO PRINCIPAL (ID UNICO) -->
+<div id="ova-root" class="min-h-screen relative flex flex-col bg-gray-50">
+
+    <!-- HEADER DE NAVEGACIÓN -->
+    <header class="bg-primary shadow-lg sticky top-0 z-50">
+        <!-- MODIFICADO: w-[95%] en lugar de max-w-7xl para ancho fluido -->
+        <div class="w-[95%] max-w-none mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo / Título -->
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-white rounded-lg shadow-sm">
+                        <i data-lucide="book-open" class="text-primary w-6 h-6"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-tight">Acepto las Condiciones</h1>
+                        <span class="text-orange-100 text-xs">Ciudadanía y Poder Digital</span>
+                    </div>
+                </div>
+
+                <!-- Menú Desktop -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-2">
+                        <button onclick="navigate('inicio')" class="nav-btn active px-4 py-2 rounded-lg text-sm font-medium" data-target="inicio">Inicio</button>
+                        <button onclick="navigate('teoria')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium" data-target="teoria">Teoría</button>
+                        <button onclick="navigate('mapa')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium" data-target="mapa">Mapa</button>
+                        <button onclick="navigate('factores')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium" data-target="factores">Factores</button>
+                        <button onclick="navigate('evaluacion')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium" data-target="evaluacion">Evaluación</button>
+                        <button onclick="navigate('reflexion')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium" data-target="reflexion">Reflexión</button>
+                    </div>
+                </div>
+
+                <!-- Botón Móvil -->
+                <div class="-mr-2 flex md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-white hover:text-gray-200 p-2">
+                        <i data-lucide="menu" class="w-8 h-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-highlight pb-4 px-2">
+            <div class="flex flex-col space-y-2 mt-2">
+                <button onclick="navigate('inicio')" class="nav-btn block px-3 py-2 rounded-md text-base font-medium w-full text-left" data-target="inicio">Inicio</button>
+                <button onclick="navigate('teoria')" class="nav-btn block px-3 py-2 rounded-md text-base font-medium w-full text-left" data-target="teoria">Teoría</button>
+                <button onclick="navigate('mapa')" class="nav-btn block px-3 py-2 rounded-md text-base font-medium w-full text-left" data-target="mapa">Mapa</button>
+                <button onclick="navigate('factores')" class="nav-btn block px-3 py-2 rounded-md text-base font-medium w-full text-left" data-target="factores">Factores</button>
+                <button onclick="navigate('evaluacion')" class="nav-btn block px-3 py-2 rounded-md text-base font-medium w-full text-left" data-target="evaluacion">Evaluación</button>
+                <button onclick="navigate('reflexion')" class="nav-btn block px-3 py-2 rounded-md text-base font-medium w-full text-left" data-target="reflexion">Reflexión</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL (GRID) -->
+    <!-- MODIFICADO: w-[95%] en lugar de max-w-7xl para ancho fluido -->
+    <main class="w-[95%] max-w-none mx-auto py-8 px-4 sm:px-6 lg:px-8 flex-grow">
+        <!-- Grid asimétrico: 3 columnas izquierda (Asistente), 9 columnas derecha (Contenido) -->
+        <div class="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
+            
+            <!-- PANEL LATERAL IZQUIERDO: ASISTENTE VIRTUAL -->
+            <!-- Sticky para que acompañe el scroll -->
+            <aside class="lg:col-span-3 mb-8 lg:mb-0 lg:sticky lg:top-24">
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 text-center">
+                    
+                    <!-- Avatar con efecto Pulse -->
+                    <div class="relative inline-block mb-4">
+                        <div id="avatar-pulse" class="absolute inset-0 rounded-full"></div>
+                        <img src="https://i.ibb.co/4ny1SVQ7/asistente.png" alt="Guía IA" class="w-24 h-24 rounded-full mx-auto relative z-10 border-4 border-white shadow-md object-cover bg-gray-100">
+                    </div>
+
+                    <h3 class="text-primary font-bold text-lg">Guía IA</h3>
+                    <p class="text-gray-500 text-xs mb-4">Experto en Ciudadanía Digital</p>
+
+                    <!-- Ecualizador Visual -->
+                    <div id="equalizer" class="equalizer mb-4 opacity-50">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+
+                    <!-- Selección de Voz -->
+                    <div class="mb-4">
+                        <label class="text-xs text-gray-400 mb-1 block text-left">Voz:</label>
+                        <select id="voice-select" class="w-full text-xs p-2 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:border-accent truncate">
+                            <option>Cargando voces...</option>
+                        </select>
+                    </div>
+
+                    <!-- Botonera de Control -->
+                    <div class="space-y-2">
+                        <!-- Botón Resumen -->
+                        <button onclick="speakContent('summary')" id="btn-summary" class="voice-btn w-full flex items-center justify-center gap-2 text-neutral bg-white py-2 px-4 rounded-lg shadow-sm text-sm font-semibold">
+                            <i data-lucide="message-square" class="w-4 h-4"></i>
+                            <span>Resumen</span>
+                        </button>
+                        
+                        <!-- Botón Lectura Completa -->
+                        <button onclick="speakContent('full')" id="btn-full" class="voice-btn w-full flex items-center justify-center gap-2 text-neutral bg-white py-2 px-4 rounded-lg shadow-sm text-sm font-semibold">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>Lectura Completa</span>
+                        </button>
+
+                         <!-- Botón Detener (oculto por defecto) -->
+                         <button onclick="stopSpeaking()" id="btn-stop" class="hidden w-full flex items-center justify-center gap-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 py-2 px-4 rounded-lg shadow-sm text-sm font-semibold mt-2">
+                            <i data-lucide="square" class="w-4 h-4"></i>
+                            <span>Detener Audio</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ÁREA DE CONTENIDO (DERECHA) -->
+            <div class="lg:col-span-9 bg-white rounded-2xl shadow-sm border border-gray-100 p-8 min-h-[600px] relative">
+                
+                <!-- SECCIÓN 1: INICIO -->
+                <div id="inicio" class="section-content active">
+                    <div class="border-l-4 border-primary pl-4 mb-6">
+                        <!-- TÍTULO EN NARANJA -->
+                        <h2 class="text-3xl font-bold text-primary">El Dilema de Aceptar las Condiciones</h2>
+                        <p class="text-primary font-medium">Introducción a la obra de Cristóbal Cobo</p>
+                    </div>
+
+                    <div class="prose max-w-none text-neutral">
+                        <p class="mb-4 text-lg">
+                            En la sociedad contemporánea, el acto de hacer clic en <strong>"He leído y acepto los términos y condiciones"</strong> se ha convertido en la mentira más grande de la era digital. Según Cristóbal Cobo, esta acción aparentemente trivial representa un contrato social asimétrico donde los usuarios intercambian privacidad por conveniencia, a menudo sin comprender las implicaciones profundas de esta transacción.
+                        </p>
+                        
+                        <!-- Grid Visual -->
+                        <div class="grid md:grid-cols-2 gap-6 my-8">
+                            <div class="bg-bgwarm p-5 rounded-xl border border-orange-100 transition hover:shadow-md">
+                                <div class="text-accent mb-3"><i data-lucide="smartphone" class="w-8 h-8"></i></div>
+                                <h4 class="font-bold text-gray-800 mb-2">Ubicuidad Tecnológica</h4>
+                                <p class="text-sm">El smartphone ha dejado de ser una herramienta de lujo para convertirse en una extensión vital de la existencia, difuminando las líneas entre el trabajo, el ocio y la vigilancia.</p>
+                            </div>
+                            <div class="bg-bgwarm p-5 rounded-xl border border-orange-100 transition hover:shadow-md">
+                                <div class="text-accent mb-3"><i data-lucide="eye" class="w-8 h-8"></i></div>
+                                <h4 class="font-bold text-gray-800 mb-2">Vigilancia Invisible</h4>
+                                <p class="text-sm">Vivimos bajo una "Global Data Skin" (piel global de datos) donde cada interacción alimenta algoritmos opacos que perfilan, predicen y modifican nuestro comportamiento.</p>
+                            </div>
+                        </div>
+
+                        <p class="mb-4">
+                            Este Objeto Virtual de Aprendizaje explora cómo las tecnologías digitales han reconfigurado las relaciones de poder. Ya no hablamos solo de brechas de acceso (quién tiene internet), sino de brechas cognitivas: la capacidad de discernir entre información veraz y manipulación algorítmica. Nos adentraremos en el fenómeno de los "Smartphone Zombies", la economía de la atención y la necesidad urgente de una ciudadanía digital crítica que cuestione la "caja negra" de las grandes corporaciones tecnológicas.
+                        </p>
+                    </div>
+
+                    <!-- Profundización Teórica Inicio -->
+                    <div class="deep-dive">
+                        <h3 class="font-bold text-primary mb-3 flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i> Profundización Teórica
+                        </h3>
+                        <p class="text-sm text-neutral mb-3">
+                            Para comprender la economía detrás del botón "Aceptar", es vital entender los modelos descritos por Anderson (2009). Vivimos en un ecosistema de "Gratuidad" aparente, sustentado principalmente en el modelo de <strong>Mercado de Tres Partes</strong>. En este esquema, el usuario (primera parte) recibe un servicio gratuito de la plataforma (segunda parte), mientras que un tercero (anunciante) subsidia el costo. Aquí, la moneda de cambio no es monetaria, sino nuestra atención y datos. Como reza el adagio popularizado en la industria: "Si no pagas por el producto, tú eres el producto". También prevalece el modelo <strong>Freemium</strong>, donde una minoría que paga por servicios premium subsidia el acceso básico de la mayoría, creando una estratificación de la experiencia digital basada en la capacidad de pago.
+                        </p>
+                        <p class="text-sm text-neutral">
+                            Paradójicamente, en la llamada "Internet de las Personas", los seres humanos nos vemos forzados constantemente a trabajar para las máquinas. Cobo ilustra esta ironía con el concepto de <strong>"Agente Doble"</strong>: al resolver un CAPTCHA para demostrar que "no somos un robot", estamos, de hecho, entrenando algoritmos de reconocimiento de imagen o texto para las grandes corporaciones, trabajando gratuitamente para afinar la misma inteligencia artificial que vigila nuestros comportamientos. Esta dinámica invierte la promesa inicial de la tecnología: en lugar de que las máquinas nos sirvan, nosotros servimos a su perfeccionamiento y validación.
+                        </p>
+                    </div>
+
+                    <!-- Texto oculto para el asistente -->
+                    <div class="tts-source hidden">
+                        Hola. Bienvenido al módulo sobre el libro Acepto las Condiciones de Cristóbal Cobo. En esta sección introductoria, analizamos la paradoja de nuestra era: aceptamos términos legales complejos sin leerlos, entregando nuestros datos a cambio de servicios gratuitos. Profundizamos en los modelos económicos de gratuidad donde, si no pagas, tú eres el producto, y la ironía de trabajar gratis para los algoritmos cada vez que demostramos que no somos robots.
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 2: TEORÍA (Zombis Digitales) -->
+                <div id="teoria" class="section-content">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-orange-100 p-2 rounded-full text-primary">
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </div>
+                        <!-- TÍTULO EN NARANJA -->
+                        <h2 class="text-2xl font-bold text-primary">Smartphone Zombies y Economía de la Atención</h2>
+                    </div>
+
+                    <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-accent mb-6 shadow-sm">
+                        <h3 class="font-bold text-gray-800 mb-2">El Fenómeno "Smombie"</h3>
+                        <p class="text-neutral text-sm italic">
+                            "Individuos que necesitan de su pantalla, de acceso a internet y de electricidad en todo momento y lugar. En vez de sujetos empoderados, vemos seres al servicio de su teléfono." — Cobo.
+                        </p>
+                    </div>
+
+                    <div class="prose max-w-none text-neutral">
+                        <p class="mb-4">
+                            La teoría central que emerge de los documentos analiza la transformación del sujeto digital. La promesa inicial de internet era el empoderamiento del usuario; sin embargo, la realidad actual muestra una tendencia hacia la dependencia pasiva. El término <strong>"Smartphone Zombie"</strong> no es solo una crítica social, sino una descripción de cómo la atención se ha fragmentado. Al distribuir nuestra atención en múltiples notificaciones y plataformas, esta se diluye, mermando nuestra capacidad de análisis profundo y reflexión crítica.
+                        </p>
+                        <p class="mb-6">
+                            Este fenómeno está intrínsecamente ligado al modelo de negocio de la <strong>Economía de la Atención</strong>. Las plataformas no son neutrales; están diseñadas mediante ingeniería del comportamiento para maximizar el tiempo en pantalla ("diseño irresistible").
+                        </p>
+
+                        <!-- Callouts -->
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white border border-gray-200 p-4 rounded-lg shadow-sm">
+                                <h4 class="text-primary font-bold flex items-center gap-2">
+                                    <i data-lucide="zap-off" class="w-4 h-4"></i> Fatiga Informativa
+                                </h4>
+                                <p class="text-xs mt-2 text-gray-600">Síndrome caracterizado por debilitamiento analítico y ansiedad debido a la sobreexposición de datos. "Cuando elegimos no elegir", los algoritmos eligen por nosotros.</p>
+                            </div>
+                            <div class="bg-white border border-gray-200 p-4 rounded-lg shadow-sm">
+                                <h4 class="text-primary font-bold flex items-center gap-2">
+                                    <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Asimetría Cognitiva
+                                </h4>
+                                <p class="text-xs mt-2 text-gray-600">La nueva brecha digital no es tener el dispositivo, es saber cuándo apagarlo y cómo filtrar la veracidad de los contenidos que ofrece.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización Teórica Teoría -->
+                    <div class="deep-dive">
+                        <h3 class="font-bold text-primary mb-3 flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i> Evidencia Científica y Psicológica
+                        </h3>
+                        <p class="text-sm text-neutral mb-3">
+                            La influencia de los dispositivos en nuestra cognición ha sido demostrada empíricamente. Un estudio de la Universidad de Chicago reveló resultados sorprendentes sobre la "fuga de cerebros" digital: la mera presencia física de un smartphone, incluso cuando está apagado o silenciado boca abajo en el escritorio, reduce significativamente la capacidad cognitiva disponible. Los participantes que dejaron sus teléfonos en otra habitación superaron consistentemente en pruebas de memoria y matemáticas a aquellos que los tenían cerca. Esto sugiere que parte de nuestro cerebro está permanentemente activa monitoreando la posibilidad de interacción con el dispositivo, drenando recursos mentales necesarios para la concentración profunda.
+                        </p>
+                        <p class="text-sm text-neutral">
+                            A este drenaje cognitivo se suma lo que el psicólogo David Lewis denominó el <strong>"Síndrome de Fatiga Informativa"</strong>. Aunque no sea una patología clínica oficial, describe un estado de parálisis analítica y ansiedad provocado por la sobrecarga de datos. En la era de la sobreabundancia, el recurso más escaso es la atención humana. El exceso de información actúa paradójicamente como una forma de censura moderna: en lugar de ocultar información, se inunda al usuario con ruido, distracciones y contenidos irrelevantes, debilitando su capacidad para distinguir lo importante de lo trivial y fomentando una pasividad intelectual donde delegamos la toma de decisiones a los algoritmos.
+                        </p>
+                    </div>
+
+                    <div class="tts-source hidden">
+                        En la sección teórica, abordamos el concepto de Smartphone Zombies y la economía de la atención. Profundizamos en estudios como el de la Universidad de Chicago, que demuestra que la sola presencia del móvil reduce nuestra inteligencia disponible, y el Síndrome de Fatiga Informativa, que nos paraliza ante el exceso de datos. La clave es entender que el diseño irresistible busca capturar nuestro tiempo, afectando nuestra salud mental y capacidad crítica.
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 3: MAPA CONCEPTUAL (Poder y Datos) -->
+                <div id="mapa" class="section-content">
+                    <!-- TÍTULO EN NARANJA -->
+                    <h2 class="text-2xl font-bold text-primary mb-6 border-b pb-2">Mapa: La Arquitectura del Poder Digital</h2>
+                    
+                    <p class="mb-6 text-neutral">
+                        El siguiente esquema visualiza cómo los datos se transforman en poder predictivo, creando una relación asimétrica entre el usuario y las corporaciones tecnológicas (GAFAM).
+                    </p>
+
+                    <!-- Mapa CSS Grid -->
+                    <div class="bg-slate-900 rounded-xl p-8 relative overflow-hidden text-white shadow-inner">
+                        <!-- Fondo decorativo -->
+                        <div class="absolute top-0 right-0 opacity-10">
+                            <i data-lucide="network" class="w-64 h-64 text-primary"></i>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10 text-center items-center">
+                            
+                            <!-- Col 1: El Usuario -->
+                            <div class="space-y-4">
+                                <div class="bg-white/10 p-4 rounded-lg border border-white/20 backdrop-blur-sm">
+                                    <i data-lucide="user" class="w-8 h-8 mx-auto text-accent mb-2"></i>
+                                    <h3 class="font-bold">El Usuario</h3>
+                                    <p class="text-xs text-gray-300 mt-1">Genera la "Materia Prima" (Datos)</p>
+                                </div>
+                                <div class="text-accent animate-bounce"><i data-lucide="arrow-down" class="w-6 h-6 mx-auto"></i></div>
+                                <div class="bg-white/5 p-3 rounded text-sm text-gray-300">
+                                    Clics, Ubicación, Likes, Salud
+                                </div>
+                            </div>
+
+                            <!-- Col 2: La Caja Negra -->
+                            <div class="md:col-span-1 border-l border-r border-white/10 px-4 h-full flex flex-col justify-center">
+                                <div class="bg-primary/90 p-6 rounded-xl shadow-[0_0_20px_rgba(234,88,12,0.4)] transform hover:scale-105 transition duration-300">
+                                    <i data-lucide="server" class="w-10 h-10 mx-auto text-white mb-2"></i>
+                                    <h3 class="font-bold text-lg">ALGORITMOS (Caja Negra)</h3>
+                                    <p class="text-xs mt-2 text-orange-100">Procesamiento opaco, Perfilado, Predicción de comportamiento.</p>
+                                </div>
+                            </div>
+
+                            <!-- Col 3: El Poder -->
+                            <div class="space-y-4">
+                                <div class="bg-white/10 p-4 rounded-lg border border-white/20 backdrop-blur-sm">
+                                    <i data-lucide="shield-alert" class="w-8 h-8 mx-auto text-red-400 mb-2"></i>
+                                    <h3 class="font-bold">Control Asimétrico</h3>
+                                    <p class="text-xs text-gray-300 mt-1">Poder para influir y predecir</p>
+                                </div>
+                                <div class="text-red-400 animate-pulse"><i data-lucide="arrow-up" class="w-6 h-6 mx-auto"></i></div>
+                                <div class="bg-white/5 p-3 rounded text-sm text-gray-300">
+                                    Manipulación política, Consumo dirigido, Discriminación algorítmica
+                                </div>
+                            </div>
+
+                        </div>
+                        
+                        <div class="mt-8 text-center text-xs text-gray-400 border-t border-white/10 pt-4">
+                            Concepto: "Global Data Skin" y Asimetría de Poder (Cobo)
+                        </div>
+                    </div>
+
+                    <!-- Profundización Teórica Mapa -->
+                    <div class="deep-dive">
+                        <h3 class="font-bold text-primary mb-3 flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i> El Poder de la Caja Negra
+                        </h3>
+                        <p class="text-sm text-neutral mb-3">
+                            La arquitectura del poder digital se basa en lo que Han define como una asimetría fundamental: el poder es la capacidad de dirigir o impedir las acciones futuras de otros. En el entorno digital, esto se logra mediante la "Caja Negra" algorítmica. Como explica Luci Pangrazio, el problema no es solo que las empresas sepan quiénes somos, sino que utilizan esa información para determinar nuestro acceso a oportunidades vitales. Los algoritmos, operando en la opacidad, deciden si somos elegibles para un crédito, si calificamos para un empleo o incluso, en sistemas judiciales automatizados, nuestra probabilidad de reincidencia delictiva (como expone Cathy O'Neil).
+                        </p>
+                        <p class="text-sm text-neutral">
+                            Esta dinámica trasciende la simple influencia comercial; se convierte en una cuestión de derechos civiles. La "Global Data Skin" que nos envuelve actúa como un mecanismo de control invisible. Mientras los usuarios desconocen los criterios con los que son evaluados, las plataformas poseen una visión panóptica de la sociedad. Esta falta de reciprocidad es la esencia del poder digital moderno: un control que no necesita de la coerción física, sino que opera silenciosamente moldeando las opciones que se nos presentan en la pantalla, manipulando desde nuestras decisiones de compra hasta nuestra opinión política, como se evidenció en el caso Cambridge Analytica.
+                        </p>
+                    </div>
+
+                    <div class="tts-source hidden">
+                        Este mapa conceptual ilustra la arquitectura del poder digital. Profundizamos en cómo la "Caja Negra" algorítmica no solo procesa datos, sino que determina destinos: créditos, empleos y libertad. Explicamos la asimetría de poder descrita por Han y Pangrazio, donde las plataformas nos vigilan y manipulan invisiblemente, afectando nuestras opciones de vida sin que comprendamos los mecanismos detrás de esas decisiones.
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 4: FACTORES (Las Nuevas Brechas) -->
+                <div id="factores" class="section-content">
+                    <!-- TÍTULO EN NARANJA -->
+                    <h2 class="text-2xl font-bold text-primary mb-4">Factores: Las Nuevas Brechas Digitales</h2>
+                    <p class="mb-6 text-neutral">Más allá del acceso a internet, existen dimensiones críticas que definen la desigualdad en la era digital. Cobo identifica factores que separan a los ciudadanos críticos de los sujetos pasivos.</p>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Factor 1 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:border-accent transition group">
+                            <div class="h-2 bg-primary w-full"></div>
+                            <div class="p-5">
+                                <h4 class="font-bold text-gray-800 mb-2 group-hover:text-primary transition">Brecha Cognitiva</h4>
+                                <p class="text-sm text-gray-600 mb-3">La capacidad de filtrar información. Diferencia entre quienes verifican fuentes y quienes consumen "Fake News" automáticamente.</p>
+                            </div>
+                        </div>
+
+                        <!-- Factor 2 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:border-accent transition group">
+                            <div class="h-2 bg-accent w-full"></div>
+                            <div class="p-5">
+                                <h4 class="font-bold text-gray-800 mb-2 group-hover:text-primary transition">Brecha de Privacidad</h4>
+                                <p class="text-sm text-gray-600 mb-3">Distingue a quienes entienden el valor de sus datos y configuran su privacidad, frente a quienes aceptan todo por defecto.</p>
+                            </div>
+                        </div>
+
+                        <!-- Factor 3 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:border-accent transition group">
+                            <div class="h-2 bg-highlight w-full"></div>
+                            <div class="p-5">
+                                <h4 class="font-bold text-gray-800 mb-2 group-hover:text-primary transition">Brecha Institucional</h4>
+                                <p class="text-sm text-gray-600 mb-3">La incapacidad de las leyes estatales para regular a gigantes tecnológicos que operan transnacionalmente y con mayor velocidad.</p>
+                            </div>
+                        </div>
+
+                        <!-- Factor 4 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:border-accent transition group">
+                            <div class="h-2 bg-gray-400 w-full"></div>
+                            <div class="p-5">
+                                <h4 class="font-bold text-gray-800 mb-2 group-hover:text-primary transition">Opacidad Algorítmica</h4>
+                                <p class="text-sm text-gray-600 mb-3">El desconocimiento de cómo los algoritmos toman decisiones sobre nosotros (créditos, empleos) sin que podamos auditar el proceso.</p>
+                            </div>
+                        </div>
+
+                        <!-- Factor 5 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:border-accent transition group">
+                            <div class="h-2 bg-orange-300 w-full"></div>
+                            <div class="p-5">
+                                <h4 class="font-bold text-gray-800 mb-2 group-hover:text-primary transition">Capitalismo de Vigilancia</h4>
+                                <p class="text-sm text-gray-600 mb-3">El modelo económico donde la experiencia humana es la materia prima gratuita para prácticas comerciales ocultas de extracción.</p>
+                            </div>
+                        </div>
+
+                        <!-- Factor 6 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:border-accent transition group">
+                            <div class="h-2 bg-orange-800 w-full"></div>
+                            <div class="p-5">
+                                <h4 class="font-bold text-gray-800 mb-2 group-hover:text-primary transition">Pseudodependencia</h4>
+                                <p class="text-sm text-gray-600 mb-3">La sensación impuesta o autoimpuesta de que es imposible vivir o trabajar sin aceptar las condiciones abusivas de las plataformas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización Teórica Factores -->
+                    <div class="deep-dive">
+                        <h3 class="font-bold text-primary mb-3 flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i> De Brechas de Acceso a Brechas de Poder
+                        </h3>
+                        <p class="text-sm text-neutral mb-3">
+                            La evolución de las desigualdades digitales ha transitado de lo puramente instrumental a lo cognitivo y estructural. Ya no basta con preguntar quién tiene un dispositivo, sino quién controla la infraestructura. Cobo introduce el concepto de <strong>"Vasallos de Datos"</strong> para describir a las comunidades periféricas (rurales, adultos mayores, minorías) que, aunque conectados, se mantienen en una posición de dependencia extrema, generando datos que benefician a los centros de poder tecnológico. Se configuran así nuevos "centros y periferias": por un lado, quienes diseñan los algoritmos y generan las regulaciones; por otro, quienes simplemente consumen pasivamente, aceptando condiciones que no comprenden.
+                        </p>
+                        <p class="text-sm text-neutral">
+                            En este contexto, la alfabetización digital crítica se vuelve la herramienta definitoria de la clase social digital. La verdadera brecha está entre quienes poseen las competencias cognitivas para filtrar la veracidad de los contenidos, contrastar fuentes y resistir la manipulación emocional de las noticias falsas, y aquellos que no. Esta distinción es mucho más profunda que la económica; es una barrera intelectual que determina la autonomía del sujeto. La incapacidad de distinguir la verdad de la mentira digital condena a grandes segmentos de la población a ser manipulados, perpetuando un ciclo de exclusión donde la tecnología, lejos de liberar, subyuga a los menos preparados.
+                        </p>
+                    </div>
+
+                    <div class="tts-source hidden">
+                        Analizamos seis factores clave de las brechas modernas. Profundizamos en la distinción entre "Vasallos de Datos" y generadores de tecnología. Explicamos que la brecha más peligrosa hoy es la cognitiva: la capacidad de filtrar la verdad en un mar de desinformación. Quienes no desarrollan este alfabetismo crítico quedan relegados a una nueva periferia digital, vulnerables a la manipulación y excluidos de los verdaderos beneficios de la red.
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 5: EVALUACIÓN -->
+                <div id="evaluacion" class="section-content">
+                    <!-- TÍTULO EN NARANJA -->
+                    <h2 class="text-2xl font-bold text-primary mb-6">Autoevaluación de Conceptos</h2>
+                    
+                    <div class="space-y-6">
+                        <!-- Pregunta 1 -->
+                        <div class="bg-bgwarm p-6 rounded-xl border border-orange-100">
+                            <p class="font-bold text-neutral mb-3">1. Según el texto, ¿cuál es la característica principal de un "Smartphone Zombie"?</p>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">A) Alguien que usa el móvil solo para trabajar.</button>
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">B) Alguien que vive al servicio de su teléfono y necesita estar conectado siempre.</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">C) Una persona que no sabe usar tecnología.</button>
+                            </div>
+                            <div class="feedback hidden mt-2 text-sm font-bold"></div>
+                        </div>
+
+                        <!-- Pregunta 2 -->
+                        <div class="bg-bgwarm p-6 rounded-xl border border-orange-100">
+                            <p class="font-bold text-neutral mb-3">2. ¿Qué es la "Caja Negra" en el contexto de los algoritmos?</p>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">A) La falta de transparencia sobre cómo se procesan los datos y se toman decisiones.</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">B) Un dispositivo físico donde se guardan los datos de internet.</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">C) Una medida de seguridad para proteger a los usuarios.</button>
+                            </div>
+                            <div class="feedback hidden mt-2 text-sm font-bold"></div>
+                        </div>
+
+                        <!-- Pregunta 3 -->
+                        <div class="bg-bgwarm p-6 rounded-xl border border-orange-100">
+                            <p class="font-bold text-neutral mb-3">3. ¿Qué implica la frase "Si no pagas por el producto, tú eres el producto"?</p>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">A) Que las empresas tecnológicas son organizaciones sin fines de lucro.</button>
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">B) Que pagamos con nuestra atención y datos personales en lugar de dinero.</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 bg-white rounded border border-gray-200 hover:bg-gray-50 text-sm">C) Que los productos digitales son de mala calidad.</button>
+                            </div>
+                            <div class="feedback hidden mt-2 text-sm font-bold"></div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización Teórica Evaluación -->
+                    <div class="deep-dive">
+                        <h3 class="font-bold text-primary mb-3 flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i> Contexto: David contra el Goliat Digital
+                        </h3>
+                        <p class="text-sm text-neutral mb-3">
+                            Para contextualizar estas preguntas, es importante recordar la metáfora de "David contra Goliat" planteada en el texto. El ciudadano individual (David) se enfrenta a conglomerados multinacionales (Goliat) en una lucha desigual. Intentar reivindicar la protección de datos actuando en solitario es prácticamente imposible frente a corporaciones que operan por encima de las jurisdicciones nacionales. La "pseudodependencia" que sentimos —la creencia de que no podemos vivir sin aceptar sus condiciones abusivas— refuerza esta asimetría, convirtiéndonos en sujetos pasivos de un contrato que nunca negociamos.
+                        </p>
+                        <p class="text-sm text-neutral">
+                            Además, la evaluación de estos conceptos nos lleva a cuestionar el rol del Estado. ¿Tienen los gobiernos actuales la capacidad real de regular a gigantes como GAFAM (Google, Apple, Facebook, Amazon, Microsoft)? La concentración de información y poder económico en estas pocas manos contrarresta la libertad democrática. Como señala García Canclini, la información concentrada es una amenaza para la libertad. El Estado a menudo llega tarde a la regulación, perdiendo protagonismo y credibilidad, lo que deja al usuario desprotegido en esta "tierra de nadie" digital donde las reglas las dictan los términos y condiciones privados, no las constituciones públicas.
+                        </p>
+                    </div>
+
+                    <div class="tts-source hidden">
+                        Sección de evaluación y repaso. Además de las preguntas, reflexionamos sobre la lucha desigual entre el individuo y las corporaciones tecnológicas, comparándola con David y Goliat. Analizamos la dificultad de los Estados para regular a gigantes transnacionales y cómo la concentración de poder amenaza la democracia.
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 6: REFLEXIÓN -->
+                <div id="reflexion" class="section-content">
+                    <div class="bg-primary text-white p-8 rounded-2xl text-center mb-8 relative overflow-hidden">
+                        <div class="relative z-10">
+                            <i data-lucide="lightbulb" class="w-12 h-12 mx-auto mb-4 text-orange-200"></i>
+                            <h2 class="text-3xl font-bold mb-4">Hacia una Ciudadanía Digital Crítica</h2>
+                            <p class="text-lg opacity-90">"Los derechos no son solo individuales, son colectivos." — Edward Snowden (citado en el texto)</p>
+                        </div>
+                        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-orange-800 to-transparent opacity-50"></div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 text-neutral">
+                        <div>
+                            <h3 class="font-bold text-xl mb-3 text-primary">Conclusiones Éticas</h3>
+                            <p class="mb-3">
+                                No podemos resignarnos al determinismo tecnológico. La tecnología debe estar al servicio de las personas, no al revés. Recuperar el control implica exigir transparencia, entender el valor de nuestros datos y educar a las nuevas generaciones no solo en el uso de herramientas, sino en la comprensión de las lógicas de poder que las subyacen.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-xl mb-3 text-primary">Acción Práctica</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex gap-2">
+                                    <i data-lucide="check-circle" class="text-accent w-5 h-5 flex-shrink-0"></i>
+                                    <span>Leer (o al menos revisar) los permisos que otorgamos a las Apps.</span>
+                                </li>
+                                <li class="flex gap-2">
+                                    <i data-lucide="check-circle" class="text-accent w-5 h-5 flex-shrink-0"></i>
+                                    <span>Diversificar las fuentes de información para romper la burbuja de filtros.</span>
+                                </li>
+                                <li class="flex gap-2">
+                                    <i data-lucide="check-circle" class="text-accent w-5 h-5 flex-shrink-0"></i>
+                                    <span>Promover debates sobre la ética de los datos en espacios educativos.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Profundización Teórica Reflexión -->
+                    <div class="deep-dive">
+                        <h3 class="font-bold text-primary mb-3 flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i> Soluciones Sociales para Problemas Tecnológicos
+                        </h3>
+                        <p class="text-sm text-neutral mb-3">
+                            Para concluir, es esencial recuperar la advertencia de Lewis Mumford: "Los problemas sociales derivados de la tecnología no se resuelven con más tecnología". Las soluciones puramente instrumentales, como aplicaciones para controlar el tiempo de pantalla (ej. "Digital Wellbeing"), son insuficientes porque son parches exógenos que no abordan la raíz del comportamiento ni el modelo de negocio extractivo. No podemos esperar que la misma industria que lucra con nuestra atención nos cure de la adicción que ella misma genera. La solución debe ser de índole social, política y educativa, orientada a largo plazo.
+                        </p>
+                        <p class="text-sm text-neutral">
+                            Esto requiere transitar hacia una "Solidaridad Digital". Como proponen expertos como Daniela Trucco e Ian Brown, necesitamos políticas de inclusión robustas que pongan a la persona en el centro. Esto implica una educación que fomente la alfabetización de datos (data literacy) desde la escuela, creando conciencia pública sobre cómo se capturan y reutilizan nuestros datos. Solo mediante una comprensión colectiva y crítica podremos corregir el desequilibrio de poder actual, exigiendo que la tecnología sea una herramienta de desarrollo humano y no un instrumento de vigilancia y control masivo.
+                        </p>
+                    </div>
+
+                    <div class="tts-source hidden">
+                        Para concluir, reflexionamos sobre la necesidad de pasar de soluciones tecnológicas a soluciones sociales. Citamos a Mumford para recordar que más tecnología no arregla los problemas creados por la tecnología. Proponemos la "Solidaridad Digital" y la educación crítica como las únicas vías reales para recuperar nuestra soberanía digital y corregir el desequilibrio de poder.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+    // 1. INICIALIZACIÓN DE ICONOS
+    lucide.createIcons();
+
+    // 2. NAVEGACIÓN (Tabs)
+    function navigate(targetId) {
+        // Ocultar todas las secciones
+        document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+        // Mostrar target
+        document.getElementById(targetId).classList.add('active');
+        
+        // Actualizar botones (Desktop)
+        document.querySelectorAll('.hidden.md\\:block .nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.dataset.target === targetId) btn.classList.add('active');
+        });
+
+        // Actualizar botones (Mobile) - Opcional cerrar menú
+        document.getElementById('mobile-menu').classList.add('hidden');
+        
+        // Detener audio si cambia sección
+        stopSpeaking();
+    }
+
+    function toggleMobileMenu() {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // 3. SISTEMA TTS (Text-to-Speech)
+    const synth = window.speechSynthesis;
+    const voiceSelect = document.getElementById('voice-select');
+    let voices = [];
+    let currentUtterance = null;
+
+    function populateVoices() {
+        voices = synth.getVoices().filter(voice => voice.lang.startsWith('es'));
+        
+        // Ordenar: Google primero
+        voices.sort((a, b) => {
+            const aName = a.name.toLowerCase();
+            const bName = b.name.toLowerCase();
+            if (aName.includes('google') && !bName.includes('google')) return -1;
+            if (!aName.includes('google') && bName.includes('google')) return 1;
+            return 0;
+        });
+
+        // Limpiar y llenar Select (Max 2 opciones)
+        voiceSelect.innerHTML = '';
+        const displayVoices = voices.slice(0, 2);
+        
+        displayVoices.forEach((voice) => {
+            const option = document.createElement('option');
+            option.textContent = `${voice.name} (${voice.lang})`;
+            option.setAttribute('data-name', voice.name);
+            voiceSelect.appendChild(option);
+        });
+        
+        if(displayVoices.length === 0) {
+            const option = document.createElement('option');
+            option.textContent = "Voz por defecto";
+            voiceSelect.appendChild(option);
+        }
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    // Control Visual del Asistente
+    const btnSummary = document.getElementById('btn-summary');
+    const btnFull = document.getElementById('btn-full');
+    const btnStop = document.getElementById('btn-stop');
+    const avatarPulse = document.getElementById('avatar-pulse');
+    const equalizer = document.getElementById('equalizer');
+
+    function updateVisuals(isSpeaking, type = null) {
+        if (isSpeaking) {
+            avatarPulse.classList.add('pulse-active');
+            equalizer.classList.add('active');
+            btnStop.classList.remove('hidden');
+            
+            // Estado botones
+            if (type === 'summary') {
+                btnSummary.classList.add('playing');
+                btnFull.classList.remove('playing');
+                btnSummary.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i> Reproduciendo...';
+                btnFull.innerHTML = '<i data-lucide="book-open" class="w-4 h-4"></i> Lectura Completa';
+            } else if (type === 'full') {
+                btnFull.classList.add('playing');
+                btnSummary.classList.remove('playing');
+                btnFull.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i> Reproduciendo...';
+                btnSummary.innerHTML = '<i data-lucide="message-square" class="w-4 h-4"></i> Resumen';
+            }
+        } else {
+            avatarPulse.classList.remove('pulse-active');
+            equalizer.classList.remove('active');
+            btnStop.classList.add('hidden');
+            
+            // Reset botones
+            btnSummary.classList.remove('playing');
+            btnFull.classList.remove('playing');
+            btnSummary.innerHTML = '<i data-lucide="message-square" class="w-4 h-4"></i> Resumen';
+            btnFull.innerHTML = '<i data-lucide="book-open" class="w-4 h-4"></i> Lectura Completa';
+        }
+        lucide.createIcons();
+    }
+
+    function stopSpeaking() {
+        if (synth.speaking) {
+            synth.cancel();
+        }
+        updateVisuals(false);
+    }
+
+    function speakContent(type) {
+        // Si ya está hablando, detener primero
+        if (synth.speaking) {
+            synth.cancel();
+        }
+
+        // Obtener texto de la sección activa
+        const activeSection = document.querySelector('.section-content.active');
+        let textToRead = "";
+
+        if (type === 'summary') {
+            const hiddenText = activeSection.querySelector('.tts-source');
+            textToRead = hiddenText ? hiddenText.textContent : "No hay resumen disponible para esta sección.";
+        } else {
+            // Clonar para limpiar elementos no deseados si fuera necesario, o leer textContent directo
+            // Excluir elementos ocultos y botones del texto completo
+            const contentClone = activeSection.cloneNode(true);
+            const hiddenElements = contentClone.querySelectorAll('.hidden, button, .tts-source');
+            hiddenElements.forEach(el => el.remove());
+            textToRead = contentClone.textContent;
+        }
+
+        // Limpieza básica de texto
+        textToRead = textToRead.replace(/\s+/g, ' ').trim();
+
+        const utterThis = new SpeechSynthesisUtterance(textToRead);
+        
+        // Configurar voz seleccionada
+        const selectedOption = voiceSelect.selectedOptions[0]?.getAttribute('data-name');
+        const selectedVoice = voices.find(v => v.name === selectedOption);
+        
+        if (selectedVoice) {
+            utterThis.voice = selectedVoice;
+            if (selectedVoice.name.includes('Google') && selectedVoice.name.includes('Estados Unidos')) {
+                utterThis.rate = 1.1; // Ajuste fino para Google US Spanish
+            } else {
+                utterThis.rate = 1.0;
+            }
+        }
+
+        utterThis.onstart = () => updateVisuals(true, type);
+        utterThis.onend = () => updateVisuals(false);
+        utterThis.onerror = () => updateVisuals(false);
+
+        synth.speak(utterThis);
+    }
+
+    // 4. LÓGICA DE EVALUACIÓN
+    function checkAnswer(btn, isCorrect) {
+        const parent = btn.parentElement;
+        const feedback = parent.nextElementSibling; // div.feedback
+        
+        // Reset estilos botones hermanos
+        const siblings = parent.querySelectorAll('button');
+        siblings.forEach(b => {
+            b.classList.remove('bg-green-100', 'bg-red-100', 'border-green-500', 'border-red-500');
+            b.classList.add('bg-white', 'border-gray-200');
+        });
+
+        // Aplicar estilo selección
+        btn.classList.remove('bg-white', 'border-gray-200');
+        
+        feedback.classList.remove('hidden', 'text-green-600', 'text-red-600');
+
+        if (isCorrect) {
+            btn.classList.add('bg-green-100', 'border-green-500');
+            feedback.textContent = "¡Correcto! Muy bien fundamentado.";
+            feedback.classList.add('text-green-600');
+        } else {
+            btn.classList.add('bg-red-100', 'border-red-500');
+            feedback.textContent = "Incorrecto. Revisa la sección de teoría nuevamente.";
+            feedback.classList.add('text-red-600');
+        }
+    }
+
+    // Init styles check
+    window.addEventListener('DOMContentLoaded', () => {
+        // Forzar actualización inicial de iconos
+        lucide.createIcons();
+        // Asegurar scroll top
+        window.scrollTo(0,0);
+    });
+
+</script>
+</body>
+</html>
